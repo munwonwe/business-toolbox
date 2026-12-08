@@ -68,7 +68,13 @@ body { background:radial-gradient(ellipse at 83% 0%, #e0f2ea,transparent 48%), l
 :is(.mx-control,.control):focus-within { color:var(--accent) }
 :is(.mx-control,.control) :is(input,select,textarea):focus { border-color:var(--accent) }
 .navitem[aria-current="page"] { box-shadow:inset 0 1px 0 #fff3,0 5px 14px -9px #063c35a0 }
-.hero-chef { position:absolute; z-index:-1; inset:auto 38% -9% auto; width:clamp(190px,29vw,410px); height:auto; opacity:.17; pointer-events:none }
+.landing-hero-visual { display:grid; justify-items:center; gap:5px; min-width:0 }
+.hero-chef { display:block; width:clamp(112px,13vw,182px); height:auto; filter:drop-shadow(0 8px 12px #0a142d60) }
+.landing-brand img { flex:none }
+@media(max-width:670px) {
+  .landing-hero-visual { gap:2px }
+  .hero-chef { width:clamp(96px,28vw,128px) }
+}
 .landing-preview { position:relative }
 .feature-illustration { filter:drop-shadow(0 7px 8px #16374219) }
 .landing-features article:focus-within { border-color:var(--accent) }
@@ -79,7 +85,6 @@ body { background:radial-gradient(ellipse at 83% 0%, #e0f2ea,transparent 48%), l
   .mobile-tab[aria-current="page"] { box-shadow:inset 0 2px var(--accent); color:var(--accent) }
   .mobile-tab { min-height:44px }
   #dialog { max-height:calc(100dvh - 24px - var(--keyboard-inset,0px)); overscroll-behavior:contain }
-  .hero-chef { inset:auto -2% 20% auto }
 }
 @media(prefers-reduced-motion:reduce) {
   :is(.btn,.iconbtn,.navitem,.mobile-tab,.mx-day,.tool-link) { transition:none }
