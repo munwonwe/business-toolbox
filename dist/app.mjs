@@ -116,7 +116,7 @@ function updateStatus(pending) {
 function chrome(shop,key) {
   document.documentElement.dataset.theme=data.theme
   document.body.classList.toggle('collapsed',data.collapsed)
-  document.querySelector('meta[name=theme-color]').content=data.theme==='dark'?'#0A1322':'#EEF2F7'
+  document.querySelector('meta[name=theme-color]').content=data.theme==='dark'?'#1B211F':'#F3F2EC'
   const navItems=rows=>rows.filter(([id])=>shopMax(shop).preset==='전체 메뉴'||basicNav.has(id)||id===key).map(([id,label,pict])=>`<a class="navitem" href="#${id}" aria-label="${label}" title="${label}" ${id===key?'aria-current="page"':''}>${icon(pict)}<span>${label}</span></a>`).join('')
   sidebar.innerHTML=`<div class="drawer-head"><a class="brand" href="#home" aria-label="사장님 계산기 홈"><img src="./dist/pig.svg" alt=""><div class="brand-copy"><strong>사장님 계산기</strong><small>Business Toolbox</small></div></a>${iconButton('close','전체 메뉴 닫기','drawer-close','drawer-close')}</div>
   <div class="shop-select"><span class="shopmark">${icon('shop')}</span><div class="shop-copy"><small>선택한 가게</small><strong>${esc(shop.name)}</strong></div><span class="chevron">${icon('chevron')}</span>
