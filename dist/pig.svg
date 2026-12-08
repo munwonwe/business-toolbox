@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 1 364 364">
+  <defs>
+    <radialGradient id="skin" cx="36%" cy="19%" r="85%">
+      <stop stop-color="#ffeedf"/><stop offset=".52" stop-color="#ffcabd"/><stop offset=".83" stop-color="#ee9ca0"/><stop offset="1" stop-color="#db8290"/>
+    </radialGradient>
+    <linearGradient id="ear" x2="32%" y2="100%"><stop stop-color="#ffd8c7"/><stop offset="1" stop-color="#e48f9a"/></linearGradient>
+    <linearGradient id="hat" x1="10%" y1="4%" x2="85%" y2="98%">
+      <stop stop-color="#fff9ec"/><stop offset=".6" stop-color="#faeedc"/><stop offset="1" stop-color="#d8c5c1"/>
+    </linearGradient>
+    <linearGradient id="nose" x2="18%" y2="100%"><stop stop-color="#ffd7c8"/><stop offset="1" stop-color="#eb9298"/></linearGradient>
+    <radialGradient id="blush"><stop stop-color="#f48695" stop-opacity=".72"/><stop offset="1" stop-color="#f48695" stop-opacity="0"/></radialGradient>
+    <linearGradient id="eye" x2="32%" y2="100%"><stop stop-color="#493143"/><stop offset="1" stop-color="#291d33"/></linearGradient>
+  </defs>
+  <!-- Ears frame the face and stay clear of the hat at icon sizes. -->
+  <path d="M105 164c-16-26-52-43-68-27-15 15-4 55 13 74 15 18 36 20 56 8zm190 0c16-26 52-43 68-27 15 15 4 55-13 74-15 18-36 20-56 8z"
+        fill="url(#ear)" stroke="#bd7584" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M84 176c-9-13-23-21-37-24-2 18 9 39 25 47zm232 0c9-13 23-21 37-24 2 18-9 39-25 47z" fill="#c97485" opacity=".66"/>
+  <!-- Oversized cheek silhouette, a lifted chin and soft rim light. -->
+  <path d="M200 111c62 0 107 36 125 82 21 57-5 106-55 128-21 10-44 14-70 14s-49-4-70-14c-50-22-76-71-55-128 18-46 63-82 125-82z"
+        fill="url(#skin)" stroke="#c17c88" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M86 210c9-38 33-66 66-79m96 0c33 13 57 41 66 79" fill="none" stroke="#fff4e7" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="114" cy="258" rx="37" ry="30" fill="url(#blush)"/>
+  <ellipse cx="286" cy="258" rx="37" ry="30" fill="url(#blush)"/>
+  <path d="M96 254l-4 6m16-7-4 7m188-7 4 7m8-6 4 6" stroke="#cc7585" stroke-opacity=".58" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- The offset catchlights and relaxed brows give the smile a warm gaze. -->
+  <path d="M126 197q13-10 25-5m98 0q12-5 25 5" fill="none" stroke="#a76671" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="144" cy="224" rx="15" ry="21" fill="url(#eye)"/>
+  <ellipse cx="256" cy="224" rx="15" ry="21" fill="url(#eye)"/>
+  <circle cx="139" cy="216" r="5" fill="#fff6eb"/><circle cx="251" cy="216" r="5" fill="#fff6eb"/>
+  <circle cx="150" cy="230" r="2.5" fill="#eec6ca"/><circle cx="262" cy="230" r="2.5" fill="#eec6ca"/>
+  <path d="M178 285q22 26 44 0" fill="none" stroke="#9d5368" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="200" cy="253" rx="39" ry="28" fill="url(#nose)" stroke="#d5868e" stroke-width="2"/>
+  <path d="M178 242q8-7 20-7" fill="none" stroke="#fff1e7" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="185" cy="254" rx="5.3" ry="7.5" fill="#a45369" transform="rotate(-13 185 254)"/>
+  <ellipse cx="215" cy="254" rx="5.3" ry="7.5" fill="#a45369" transform="rotate(13 215 254)"/>
+  <!-- A compact ivory toque, with one emerald stitch. -->
+  <path d="M145 145l-4-29c-17-2-29-13-28-30 1-20 21-34 41-28 7-18 24-29 46-29s39 11 46 29c20-6 40 8 41 28 1 17-11 28-28 30l-4 29c-8 12-25 17-55 17s-47-5-55-17z"
+        fill="url(#hat)" stroke="#c4a9a4" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M141 116q59 12 118 0m-112 22q53 14 106 0" fill="none" stroke="#d8bfaf" stroke-width="2"/>
+  <path d="M125 83q7-17 24-16m16-6q13-26 42-23m44 29q15 0 23 12" fill="none" stroke="#fffdfa" stroke-width="3" stroke-linecap="round"/>
+  <path d="M164 86q1 12 8 19m64-19q-1 12-8 19" fill="none" stroke="#dfc8b9" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M195 135l5-5 5 5-5 5z" fill="#327868"/>
+</svg>

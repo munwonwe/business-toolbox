@@ -183,7 +183,7 @@ export function investmentResult(shop) {
     +progress+cards([['총 창업 필요 자금',won(x.needed)],['보증금 제외 초기 투자',won(x.sunk)],['회수 대상 투자금',won(x.recoverable)],['자기자본 투입',won(shop.start.equity??0)],['월 예상 영업이익',won(x.profit)],['월 회수 가능 현금',won(x.monthly)],['자금 조달 후 부족액',won(Math.max(x.gap,0))],['예상 월 이자',won(x.interest)],['예비자금으로 운영 가능',unit(x.runway,'개월')],['목표 기간 최소 예비자금',won(x.reserveNeeded)]])
   )+(x.monthly==null?'':lineChart('영업 개시 후 누적 회수','초기 회수 대상 투자금 대비 · 단위 만 원',series.map(i=>`${i}월`),[{name:'누적 현금',values:series.map(i=>i*x.monthly-x.recoverable)}]))
 }
-export function diagnosisPage(shop) {
+export function diagnosisPage(shop, indicators='') {
   const {result:r,p,target,profit,desired}=calcContext(shop)
   const investments=investment(shop.start,r,profit)
   const staff=sum(shop.staff.map(item=>laborCost(item)*(item.count??1)))
@@ -212,7 +212,7 @@ export function diagnosisPage(shop) {
       values.push(['수익 하위 채널 주문 10%를 상위 채널로 이동',(best.contribution-first.contribution)*first.count*.1])
     }
   }
-  return head('종합 경영 진단','현재 가게에서 이익과 현금에 영향을 주는 숫자를 확인하세요.',link('시뮬레이터로 가기','simulation','slider','primary'))
+  return head('종합 경영 진단','현재 가게에서 이익과 현금에 영향을 주는 숫자를 확인하세요.',link('시뮬레이터로 가기','simulation','slider','primary'))+indicators
     +sourceNote(shop)+`<div class="columns equal">`
     +panel('입력값으로 확인한 경영 상태',r?`<ul class="diag">${conclusions.filter(Boolean).map(line=>`<li>${icon('check')}<span>${esc(line)}</span></li>`).join('')}</ul>`:blankResult())
     +panel('개선안을 적용했을 때 예상 이익 변화',r?bars(values)+note('원가·가격·판매량 등 조건을 하나씩 바꾼 가정입니다. 가격 인상은 주문 수와 개당 비용 유지가 전제입니다.'):blankResult())+`</div>`

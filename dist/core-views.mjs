@@ -85,7 +85,7 @@ export function dashboard(shop, widgets='') {
     + widgets
     + `<div class="columns">${trend(shop,months,'매출·이익 추이',`${months[0]} ~ ${p.month} · 단위 만 원`)}${panel('비용 구성',r?donut([['고정비',r.fixed],['변동비',r.variable]]):blankResult(),'')}</div>`
     + `<div class="section-head"><h2>수익과 매출 여유</h2></div>`
-    + `<div class="secondary-kpis">${cards([['월 총비용',won(r?.total),'고정비와 변동비 합계','wallet'],['영업이익률',pct(r?.profitRate),'영업이익 ÷ 순매출','percent'],['대표자 목표 수익',won(p.target),'관리 방식 '+p.targetType,'target'],['공헌이익률',pct(r?.margin),'변동비 차감 후 비율','chart']])}</div>`
+    + `<div class="secondary-kpis">${cards([['예상 세후 이익',won(profit.after),'이자와 세금을 반영한 계획값','wallet'],['계획 원가율',pct(ratio(r?.cogs,r?.revenue)),'원가 ÷ 순매출','percent'],['월 금융비용',won(shop.cash.interest),'계획 이자','wallet'],['월 총비용',won(r?.total),'고정비와 변동비 합계','wallet'],['영업이익률',pct(r?.profitRate),'영업이익 ÷ 순매출','percent'],['대표자 목표 수익',won(p.target),'관리 방식 '+p.targetType,'target'],['공헌이익률',pct(r?.margin),'변동비 차감 후 비율','chart']])}</div>`
     + (r?marginWarning(r):'')
     + `<div class="columns equal">${breakChart(r,false,target)}${breakChart(r,true,target)}</div>`
     + panel('빠른 실행',`<div class="tool-links">${[['원가와 마진','products','cube'],['고용 후 이익','labor','people'],['가상 상황 비교','simulation','slider'],['목표 매출 역산','goal','target'],['월 실적 기록','records','calendar'],['종합 경영 진단','diagnosis','spark']].map(([label,route,pict])=>`<a href="#${route}" class="tool-link">${icon(pict)}${label}</a>`).join('')}</div>`)

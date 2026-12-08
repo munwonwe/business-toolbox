@@ -1,8 +1,8 @@
 import { ceil, ratio, sum, UNIT, core, targetRevenue } from './engine.mjs'
 export const units=Object.keys(UNIT)
 export const sources=['직접 입력','일별 판매 합산']
-export const keys=['sales','materials','recipes','stock','moves','shifts','loans','adjustments']
-export const blankMax=()=>({schema:1,sales:[],materials:[],recipes:[],stock:[],moves:[],shifts:[],loans:[],adjustments:[],periods:{},widgets:[],preset:'전체 메뉴'})
+export const keys=['sales','materials','recipes','stock','moves','shifts','loans','adjustments','cashEvents','tasks']
+export const blankMax=()=>({schema:1,sales:[],materials:[],recipes:[],stock:[],moves:[],shifts:[],loans:[],adjustments:[],cashEvents:[],tasks:[],cashPlan:{opening:null,taxReserve:null,safety:null,monthlyBurn:null,variance:20},periods:{},widgets:[],preset:'전체 메뉴'})
 export const shopMax=shop=>shop.max ?? blankMax()
 export const dayNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 export const asDate=value=>{
@@ -17,13 +17,16 @@ const whole=max=>nr(max,0,1)
 const text=(required=false)=>({type:'text',required})
 const date=(required=false)=>({type:'date',required})
 const pick=choices=>({type:'select',choices,required:true})
+export const cashKinds=['카드 정산','배달 정산','기타 입금','임대료','급여','대출 원금','대출 이자','세금','기타 출금','원재료 매입','거래처 지급']
 export const fieldsByKind={
-  sales:{date:date(true),status:pick(['영업','휴무']),source:pick(['총매출 직접 입력','채널 합산']),gross:nr(),cash:nr(),card:nr(),delivery:nr(),other:nr(),refund:nr(),spend:nr(),orders:whole(1e6),customers:whole(1e6),ticket:nr(),hours:nr(24),morning:nr(),afternoon:nr(),evening:nr(),memo:text()},
+  tasks:{name:text(true),date:date(true),kind:pick(['세금 신고 준비','재고 발주','계약 갱신','운영 체크리스트']),status:pick(['할 일','완료']),memo:text()},
+  cashEvents:{name:text(true),date:date(true),kind:pick(cashKinds),amount:nr(),actualDate:date(),actualAmount:nr(),saleDate:date(),channel:text(),grossSettlement:nr(),feeSettlement:nr(),discountSettlement:nr(),adsSettlement:nr(),otherSettlement:nr(),memo:text()},
+  sales:{date:date(true),status:pick(['영업','휴무']),source:pick(['총매출 직접 입력','채널 합산']),gross:nr(),cash:nr(),card:nr(),delivery:nr(),other:nr(),refund:nr(),spend:nr(),orders:whole(1e6),customers:whole(1e6),returning:whole(1e6),ticket:nr(),hours:nr(24),morning:nr(),afternoon:nr(),evening:nr(),memo:text()},
   materials:{name:text(true),supplier:text(),price:nr(),qty:nr(),unit:pick(units),loss:nr(99.99),memo:text()},
   recipes:{product:text(true),material:text(true),used:nr(),unit:pick(units),loss:nr(99.99)},
   stock:{name:text(true),kind:pick(['원재료','상품']),material:text(),unit:pick(units),initial:nr(),minimum:nr(),price:nr(),expiry:date(),supplier:text()},
   moves:{item:text(true),date:date(true),kind:pick(['입고','출고','사용','폐기','조정']),qty:nr(1e13,-1e13),price:nr(),memo:text()},
-  shifts:{worker:text(true),date:date(true),hours:nr(24),wage:nr(),extra:nr(),memo:text()},
+  shifts:{worker:text(true),date:date(true),hours:nr(24),band:{...pick(['미분류','오전','오후','저녁']),fallback:'미분류'},wage:nr(),extra:nr(),memo:text()},
   loans:{name:text(true),date:date(true),principal:nr(),rate:nr(100),months:whole(600),grace:whole(599),method:pick(['원리금균등','원금균등','만기일시']),preMonth:whole(600),prepay:nr(),fee:nr(),variation:nr(100,-100)},
   adjustments:{name:text(true),type:pick(['임대·관리','공과금','광고','감가상각','기타']),value:nr(),note:text()},
 }
@@ -32,7 +35,7 @@ export function normalize(kind,input){
   if(!schema||!input||typeof input!=='object')throw Error('지원되지 않는 입력 형식입니다.')
   const result={}
   for(const [key,spec] of Object.entries(schema)){
-    const raw=input[key]
+    const raw=input[key]??spec.fallback
     if(spec.type==='number'){
       if(raw==null||raw===''){result[key]=null;continue}
       const digits=String(raw).trim()
@@ -47,10 +50,19 @@ export function normalize(kind,input){
     if(value.length>500||(spec.type==='select'&&!spec.choices.includes(value))||(spec.type==='date'&&value&&!asDate(value)))throw Error(key+' 항목의 형식이 올바르지 않습니다.')
     result[key]=value
   }
+  if(kind==='cashEvents'){
+    if(result.amount==null&&cashKinds.slice(0,2).includes(result.kind)&&result.grossSettlement!=null){
+      result.amount=result.grossSettlement-sum([result.feeSettlement,result.discountSettlement,result.adsSettlement,result.otherSettlement])
+      if(result.amount<0)throw Error('공제 합계가 결제액을 초과합니다. 차감액은 출금 일정으로 별도 기록하세요.')
+    }
+    if(result.amount==null||Boolean(result.actualDate)!==(result.actualAmount!=null))throw Error('예정 금액을 입력하세요. 실제 입출금일과 금액은 함께 입력해야 합니다.')
+    if(result.saleDate&&result.saleDate>result.date)throw Error('결제일은 정산 예정일 이하여야 합니다.')
+  }
   if(kind==='sales'){
     const gross=salesGross(result)
     if(result.status==='영업'&&(gross==null||(result.refund??0)>gross))throw Error('영업일의 매출과 할인·환불 금액을 확인해 주세요.')
-    if(result.status==='휴무'&&[gross,result.orders,result.customers,result.morning,result.afternoon,result.evening,result.hours,result.refund].some(x=>x>0))throw Error('휴무 기록은 매출·근무시간이 비어 있거나 0이어야 합니다.')
+    if(result.returning!=null&&(result.customers==null||result.returning>result.customers))throw Error('재방문 고객 수는 기록한 방문 고객 수 이하여야 합니다.')
+    if(result.status==='휴무'&&[gross,result.orders,result.customers,result.returning,result.morning,result.afternoon,result.evening,result.hours,result.refund].some(x=>x>0))throw Error('휴무 기록은 매출·근무시간이 비어 있거나 0이어야 합니다.')
   }
   if(kind==='materials'&&(!(result.qty>0)||result.price==null))throw Error('구매 수량은 0보다 크고 매입가는 0 이상이어야 합니다.')
   if(kind==='recipes'&&!(result.used>0))throw Error('사용량은 0보다 커야 합니다.')
@@ -95,6 +107,11 @@ export function validateMax(raw){
     result.periods[month]=source
   }
   result.widgets=Array.isArray(raw.widgets)?[...new Set(raw.widgets.filter(x=>['today','products','insights','hide'].includes(x)))]:[]
+  for(const [key,fallback] of Object.entries(result.cashPlan)){
+    const value=raw.cashPlan?.[key]??fallback
+    if(value!=null&&(typeof value!=='number'||!Number.isFinite(value)||value<(key==='opening'?-1e13:0)||value>(key==='variance'?100:1e13)))throw Error('현금 전망 설정 범위를 확인해 주세요.')
+    result.cashPlan[key]=value
+  }
   result.preset=raw.preset==='기본 메뉴'?'기본 메뉴':'전체 메뉴'
   return result
 }
@@ -114,7 +131,9 @@ export function salesSummary(rows,start,end){
   const total=sales.length?sum(sales.map(netSales)):null
   const orders=sales.some(row=>row.orders!=null)?sum(sales.map(row=>row.orders)):null
   const ticketRows=sales.filter(row=>row.orders>0)
+  const returningRows=sales.filter(row=>row.returning!=null)
   return {covered,sales,total,orders,customers:sales.some(row=>row.customers!=null)?sum(sales.map(row=>row.customers)):null, 
+    returningRate:ratio(sum(returningRows.map(r=>r.returning)),sum(returningRows.map(r=>r.customers))),
     ticket:ratio(sum(ticketRows.map(netSales)),sum(ticketRows.map(row=>row.orders))),days:sales.length,closed:covered.length-sales.length,spend:sum(covered.map(r=>r.spend))}
 }
 export function targetGap(goal,total,remaining){
