@@ -149,6 +149,7 @@ export function validateBackup(root) {
   })
   if (new Set(shops.map(shop=>shop.id)).size !== shops.length) throw Error('중복 가게가 있는 백업입니다.')
   const output={ version:1, shops, selected:shops.some(shop=>shop.id===root.selected) ? root.selected : shops[0].id, theme:root.theme === 'dark' ? 'dark' : 'light', collapsed:root.collapsed === true }
+  if (root.introEnabled === false) output.introEnabled=false
   if (root.navigation && typeof root.navigation==='object') {
     const paths=value=>Array.isArray(value)?[...new Set(value.filter(key=>typeof key==='string'&&/^[a-z-]{1,30}$/.test(key)))].slice(0,25):[]
     output.navigation={favorites:paths(root.navigation.favorites),recent:paths(root.navigation.recent)}

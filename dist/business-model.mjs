@@ -88,3 +88,36 @@ export function evaluateDecisions({price,cost,volume,fee=0,newPrice,volumeLoss,a
     ticket:ratio(revenueGoal,customers),
   }
 }
+
+export function settlementSummary(rows,period) {
+  const groups=new Map()
+  for(const row of rows){
+    if(!cashKinds.slice(0,2).includes(row.kind)||!row.date.startsWith(period+'-'))continue
+    const key=row.channel||row.kind
+    const group=groups.get(key)??{channel:key,expected:0,received:null,variance:null,open:0,overdue:0}
+    group.expected+=row.amount
+    if(row.actual){
+      group.received=(group.received??0)+row.actualAmount
+      group.variance=(group.variance??0)+row.actualAmount-row.amount
+    } else {
+      group.open+=row.amount
+      if(row.overdue)group.overdue+=row.amount
+    }
+    groups.set(key,group)
+  }
+  return [...groups.values()].sort((a,b)=>a.channel.localeCompare(b.channel,'ko'))
+}
+
+export function planPace(shop,today,revenueGoal){
+  const month=today.slice(0,7)
+  const actual=salesSummary(shopMax(shop).sales,month+'-01',today)
+  const availableDays=daysInMonth(month)-Number(today.slice(-2))
+  const plannedDays=shop.profile.month===month?shop.profile.days:null
+  const remaining=plannedDays==null?null:Math.min(availableDays,Math.max(0,plannedDays-actual.days))
+  const comparableGoal=shop.profile.month===month?revenueGoal:null
+  return {
+    month,remaining,
+    projected:actual.total==null||remaining==null?null:actual.total+actual.total/actual.days*remaining,
+    required:comparableGoal==null||actual.total==null||remaining==null?null:actual.total>=comparableGoal?0:ratio(comparableGoal-actual.total,remaining),
+  }
+}

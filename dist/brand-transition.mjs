@@ -1,46 +1,52 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const onceKey='toolbox-v3-intro-seen'
-let seen=false
+const holdUntil=4800
+const dissolveTime=950
 
-export function startBrandIntro(){
+export function startBrandIntro(enabled=true){
   const intro=document.getElementById('brand-intro')
-  const source=intro.querySelector('img')
-  const target=document.querySelector('[data-brand-target]')
-  if(!target||seen||reduced.matches||typeof intro.showModal!=='function'||!source.animate) return
-  try { if(sessionStorage.getItem(onceKey))return } catch {}
-  seen=true
-  try { sessionStorage.setItem(onceKey,'1') } catch {}
-  try { intro.showModal() } catch { return }
-  intro.querySelector('button').focus({preventScroll:true})
-  target.dataset.introTarget=''
-  let animation
-  const timer=setTimeout(transfer,1100)
-
+  if(!enabled||reduced.matches||typeof intro.showModal!=='function')return
+  if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')return
+  const picture=intro.querySelector('img')
+  const skip=intro.querySelector('button')
+  const abort=new AbortController()
+  const options={signal:abort.signal}
+  let timer
+  let fallback
   function finish(){
     clearTimeout(timer)
-    animation?.cancel()
-    delete target.dataset.introTarget
-    intro.classList.remove('intro-transfer')
+    clearTimeout(fallback)
+    abort.abort()
     if(intro.open)intro.close()
-    reduced.removeEventListener('change',finish)
-    window.removeEventListener('hashchange',finish)
+    intro.classList.remove('intro-transfer')
   }
-  function transfer(){
-    if(!intro.open||reduced.matches||!target.isConnected)return finish()
-    const start=source.getBoundingClientRect()
-    const end=target.getBoundingClientRect()
-    if(!end.width)return finish()
-    const x=end.left+end.width/2-start.left-start.width/2
-    const y=end.top+end.height/2-start.top-start.height/2
+  function dissolve(){
     intro.classList.add('intro-transfer')
-    animation=source.animate([{transform:'none'},{transform:`translate(${x}px,${y}px) scale(${end.width/start.width})`}],
-      {duration:790,easing:'cubic-bezier(.58,.06,.22,1)',fill:'forwards'})
-    animation.finished.then(finish,finish)
+    fallback=setTimeout(finish,dissolveTime+50)
   }
-  intro.addEventListener('cancel',finish,{once:true})
-  intro.querySelector('button').addEventListener('click',finish,{once:true})
-  window.addEventListener('hashchange',finish,{once:true})
-  reduced.addEventListener('change',finish,{once:true})
+  function open(){
+    if(abort.signal.aborted||reduced.matches||document.body.dataset.screen!=='welcome'||!picture.naturalWidth)return
+    try { intro.showModal() } catch { return }
+    skip.focus({preventScroll:true})
+    timer=setTimeout(dissolve,holdUntil)
+  }
+
+  skip.addEventListener('click',finish,options)
+  intro.addEventListener('cancel',event=>{event.preventDefault();finish()},options)
+  intro.addEventListener('animationend',event=>{
+    if(event.target===intro&&event.animationName==='intro-dissolve')finish()
+  },options)
+  reduced.addEventListener('change',finish,options)
+  window.addEventListener('hashchange',finish,options)
+  window.addEventListener('pagehide',finish,options)
+  if(picture.complete)open()
+  else {
+    const deadline=performance.now()+1000
+    picture.addEventListener('load',()=>{
+      if(performance.now()<=deadline)open()
+      else finish()
+    },{...options,once:true})
+    picture.addEventListener('error',finish,{...options,once:true})
+  }
 }
 
 const fineMotion=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')

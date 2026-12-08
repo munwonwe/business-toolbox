@@ -1,17 +1,32 @@
 #brand-intro {
-  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-  margin: 0; padding: 28px; border: 0; color: #f6f0e4; background: transparent; overflow: hidden;
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; padding:max(12px,env(safe-area-inset-top)) 16px max(62px,env(safe-area-inset-bottom));
+  border:0; color:#f8f1e7; background:transparent; overflow:auto;
 }
-#brand-intro[open] { display: grid; place-items: center }
-#brand-intro::backdrop { background: radial-gradient(ellipse at 63% 37%, #213f48, transparent 60%), #0a1527; opacity:1; transition: opacity 760ms ease }
-#brand-intro.intro-transfer::backdrop { opacity: 0 }
-.brand-intro-content { text-align: center }
-.brand-intro-content img { display:block; margin: auto; width:clamp(100px,18vw,150px); height:auto; filter:drop-shadow(0 18px 25px #03091670); animation:intro-light 900ms ease both }
-@keyframes intro-light { from { opacity:0; filter:brightness(.7) } to { opacity:1; filter:brightness(1) } }
-#brand-intro-title { font-size:clamp(1.5rem,5vw,3.2rem); font-weight:720; letter-spacing:-.045em; margin:14px 0 }
-.brand-intro-names { padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:9px 24px; list-style:none; color:#e7e6e0 }
-.brand-intro-names span { color:#e6c38d; margin-left:4px; font-size:.82em }
-.intro-skip { position:absolute; right:clamp(14px,4vw,40px); bottom:clamp(16px,6vh,55px); color:white; background:#15263e; border:1px solid #a6b9ce; border-radius:100px; padding:9px 22px; min-height:44px; cursor:pointer }
-.intro-transfer :is(#brand-intro-title,.brand-intro-names,.intro-skip) { opacity:0; transition:opacity 280ms }
-[data-intro-target] { visibility:hidden }
-@media (prefers-reduced-motion:reduce) { .brand-intro-content img { animation:none } }
+#brand-intro[open] { display:grid; place-items:center }
+#brand-intro::backdrop {
+  background:radial-gradient(ellipse at 50% 38%,#38354a 0%,#18273a 27%,transparent 62%),
+    radial-gradient(ellipse at 61% 105%,#153e3b,transparent 61%),#0a1020;
+  animation:intro-room 700ms ease-out both;
+}
+.brand-intro-content { text-align:center }
+.brand-intro-content img {
+  display:block; margin:auto; height:min(48vh,390px); width:auto; max-width:min(82vw,370px); object-fit:contain;
+  filter:drop-shadow(0 15px 32px #0b111960); animation:intro-chef 1050ms 120ms cubic-bezier(.16,1,.3,1) both;
+}
+#brand-intro-title { color:#f8f1e7; font-size:clamp(1.55rem,5vw,3.5rem); font-weight:690; letter-spacing:-.045em; line-height:1.1; margin:10px 0 15px; animation:intro-copy 480ms 820ms both }
+.brand-intro-names { padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px 23px; margin:0; list-style:none; color:#eee6dc }
+.brand-intro-names li { animation:intro-copy 440ms var(--name-delay,1.25s) both }
+.brand-intro-names li:nth-child(2) { --name-delay:1.42s }
+.brand-intro-names li:nth-child(3) { --name-delay:1.59s }
+.brand-intro-names span { color:#e6c38d; margin-left:4px; font-size:.85em }
+.intro-skip { position:fixed; right:max(16px,env(safe-area-inset-right)); bottom:max(14px,env(safe-area-inset-bottom)); color:#fff; background:#17273b; border:1px solid #9aadc5; border-radius:100px; padding:9px 22px; min-height:44px; cursor:pointer }
+#brand-intro.intro-transfer { animation:intro-dissolve 950ms ease-in-out both }
+#brand-intro.intro-transfer::backdrop { animation:intro-room-out 950ms ease-in-out both }
+@keyframes intro-room { from { opacity:0 } to { opacity:1 } }
+@keyframes intro-chef { from { opacity:0; transform:translateY(14px) scale(.96) } to { opacity:1; transform:none } }
+@keyframes intro-copy { from { opacity:0; transform:translateY(7px) } to { opacity:1; transform:none } }
+@keyframes intro-dissolve { to { opacity:0 } }
+@keyframes intro-room-out { from { opacity:1 } to { opacity:0 } }
+@media(max-height:480px) { .brand-intro-content img{height:42vh} #brand-intro-title{font-size:clamp(1.35rem,5vw,2rem);margin-block:5px 9px} }
+@media(prefers-reduced-motion:reduce) { #brand-intro *,#brand-intro::backdrop { animation:none!important } }
