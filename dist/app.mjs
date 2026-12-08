@@ -1,3 +1,5 @@
+import { startBrandIntro } from './brand-transition.mjs'
+import { cashflowPage, improvePage, guidesPage } from './business-views.mjs'
 import { welcome } from './brand.mjs'
 import { salesPage, materialPage, stockPage, workforcePage, sensitivityPage, pricingPage, loansPage, costsPage, utilitiesPage, reportsPage, dataPage, startupExtras, channelExtras, dashboardExtras, reportSpec, reportTable, editor, names, importColumns, suggestMapping, directory } from './max-views.mjs'
 import { blankMax, shopMax, expandShop, normalize, csvRows, dayNow, asDate } from './max-model.mjs'
@@ -47,15 +49,16 @@ const quickNav=[['home','대시보드','home'],['sales','오늘 장사','calenda
 const compactResult={break:'손익분기점 결과',monthly:'손익과 현금 결과',goal:'목표 매출 결과',products:'상품별 수익 비교',labor:'등록 직원 비용',channels:'주문 수익과 월 정산',simulation:'월 영업이익 비교',investment:'필요 자금과 회수'}
 const navGroups=[
   ['운영 현황',[['welcome','서비스 홈','shop'],['home','경영 대시보드','home'],['sales','오늘의 장사','calendar'],['records','월별 경영 실적','document']]],
-  ['손익과 목표',[['break','손익분기점','target'],['goal','목표 수익','invest'],['monthly','월 매출·수익','wallet'],['costs','비용 구조','chart']]],
+  ['손익과 목표',[['break','손익분기점','target'],['goal','목표 수익','invest'],['monthly','월 매출·수익','wallet'],['cashflow','현금흐름 · 정산','wallet'],['costs','비용 구조','chart']]],
   ['상품과 운영',[['products','상품 원가·마진','cube'],['materials','원재료 · 레시피','cube'],['stock','재고 · 폐기','slider'],['labor','인건비·직원 고용','people'],['workforce','직원 근무 기록','calendar'],['channels','배달·판매채널','truck'],['pricing','가격 · 할인 분석','percent']]],
-  ['창업과 분석',[['simulation','경영 시뮬레이터','slider'],['sensitivity','민감도 분석','invest'],['diagnosis','종합 경영 진단','spark'],['investment','창업비·투자금 회수','chart'],['loans','대출 · 자금 관리','wallet']]],
-  ['보고서와 설정',[['utilities','세금 · 노무 도구','percent'],['reports','경영 보고서','document'],['data','가져오기 · 백업','download'],['settings','가게·데이터 관리','settings']]],
+  ['창업과 분석',[['simulation','경영 시뮬레이터','slider'],['sensitivity','민감도 분석','invest'],['diagnosis','종합 경영 진단','spark'],['improve','경영 개선 분석','chart'],['investment','창업비·투자금 회수','chart'],['loans','대출 · 자금 관리','wallet']]],
+  ['보고서와 설정',[['utilities','세금 · 노무 도구','percent'],['guides','사장님 정보센터','info'],['reports','경영 보고서','document'],['data','가져오기 · 백업','download'],['settings','가게·데이터 관리','settings']]],
 ]
 const allNav=navGroups.flatMap(([,rows])=>rows)
-const basicNav=new Set(['welcome','home','sales','break','goal','products','reports','settings'])
+const basicNav=new Set(['welcome','home','sales','break','goal','products','reports','cashflow','guides','settings'])
 const screens=Object.assign(Object.create(null),{
   welcome:shop=>welcome(shop,{...view,theme:data.theme}),home:shop=>dashboard(expandShop(shop),dashboardExtras(shop,view)),
+  cashflow:shop=>cashflowPage(shop,view),improve:shop=>improvePage(shop,view),guides:guidesPage,
   break:breakPage,monthly:monthlyPage,goal:goalPage,products:shop=>productsPage(shop,view),
   labor:laborPage,channels:shop=>channelsPage(shop)+channelExtras(shop,view),simulation:simulationPage,investment:shop=>investmentPage(shop)+startupExtras(shop,view,data.shops),diagnosis:shop=>diagnosisPage(expandShop(shop)),records:recordsPage,settings:settingsPage,
   sales:shop=>salesPage(shop,view),materials:materialPage,stock:shop=>stockPage(shop,view),workforce:shop=>workforcePage(shop,view),
@@ -113,9 +116,9 @@ function updateStatus(pending) {
 function chrome(shop,key) {
   document.documentElement.dataset.theme=data.theme
   document.body.classList.toggle('collapsed',data.collapsed)
-  document.querySelector('meta[name=theme-color]').content=data.theme==='dark'?'#0C1715':'#F5F8F6'
+  document.querySelector('meta[name=theme-color]').content=data.theme==='dark'?'#0A1322':'#EEF2F7'
   const navItems=rows=>rows.filter(([id])=>shopMax(shop).preset==='전체 메뉴'||basicNav.has(id)||id===key).map(([id,label,pict])=>`<a class="navitem" href="#${id}" aria-label="${label}" title="${label}" ${id===key?'aria-current="page"':''}>${icon(pict)}<span>${label}</span></a>`).join('')
-  sidebar.innerHTML=`<div class="drawer-head"><a class="brand" href="#home" aria-label="사장님 계산기 홈"><img src="./mark.svg" alt=""><div class="brand-copy"><strong>사장님 계산기</strong><small>Business Toolbox</small></div></a>${iconButton('close','전체 메뉴 닫기','drawer-close','drawer-close')}</div>
+  sidebar.innerHTML=`<div class="drawer-head"><a class="brand" href="#home" aria-label="사장님 계산기 홈"><img src="./dist/pig.svg" alt=""><div class="brand-copy"><strong>사장님 계산기</strong><small>Business Toolbox</small></div></a>${iconButton('close','전체 메뉴 닫기','drawer-close','drawer-close')}</div>
   <div class="shop-select"><span class="shopmark">${icon('shop')}</span><div class="shop-copy"><small>선택한 가게</small><strong>${esc(shop.name)}</strong></div><span class="chevron">${icon('chevron')}</span>
   <select id="shop-switch" aria-label="가게 선택">${data.shops.map(s=>`<option value="${esc(s.id)}"${s.id===shop.id?' selected':''}>${esc(s.name + (s.demo?' (가상)':''))}</option>`).join('')}</select></div>
   <div class="max-tools">${button('기능 검색','mx-search','slider')}${button('즐겨찾기','mx-favorites','spark')}</div>
@@ -386,6 +389,7 @@ dialog.addEventListener('change',event=>{
   if(event.target.dataset.field==='industry') document.getElementById('custom-industry').hidden=event.target.value!=='직접 설정'
 })
 function useShop(id) {
+  for(const key of Object.keys(view))if(key.startsWith('decision'))delete view[key]
   const previous=route()==='home'?captureMotion(page):null
   data.selected=id
   view.incoming=null
@@ -621,6 +625,7 @@ window.addEventListener('hashchange',()=>{
 })
 window.addEventListener('pagehide',()=>{if(saveTimer)saveNow()})
 render(false)
+if(route()==='welcome')startBrandIntro()
 enterPage(page)
 if(!saveError) persist(true)
 
@@ -689,16 +694,17 @@ function importRecords(payload){
   let changed=0, skipped=0
   shop.max??=blankMax()
   const output=kind==='records'||kind==='products'?shop[kind]:shop.max[kind]
-  const unique=kind==='sales'?'date':kind==='records'?'month':'name'
+  const unique=kind==='sales'?['date']:kind==='records'?['month']:kind==='cashEvents'?['date','kind','name']:['name']
+  const identify=item=>JSON.stringify(unique.map(key=>item[key]))
   for(const [i,row] of rows.entries()){
     try {
       if(row.length!==headers.length)throw Error('열 수가 제목 행과 달라요.')
       const values=Object.fromEntries(importColumns[kind].map(key=>[key,row[payload.mapping[key]]?.trim()??'']))
-      const identity=values[unique]
-      if(!identity)throw Error(unique+' 연결 또는 값이 비어 있어요.')
+      const identity=identify(values)
+      if(unique.some(key=>!values[key]))throw Error(unique.join(', ')+' 연결 또는 값이 비어 있어요.')
       if(seen.has(identity))throw Error('파일 안에 중복된 식별 값이 있어요.')
       seen.add(identity)
-      const index=output.findIndex(item=>item[unique]===identity), old=output[index]
+      const index=output.findIndex(item=>identify(item)===identity), old=output[index]
       let result
       if(kind==='records'||kind==='products'){
         result={...(old??fresh(kind))}
@@ -737,6 +743,16 @@ async function fileExport(rows, kind, name){
 async function maxAction(action,key,index,control){
   try {
     const shop=getShop(), max=shopMax(shop)
+    if(action==='mx-cash-import'){
+      view.importKind='cashEvents'
+      view.incoming=null
+      return navigate('data')
+    }
+    if(action==='mx-cash-plan'){
+      const labels={opening:'오늘 잔액',taxReserve:'세금 준비금 목표',safety:'안전 운영자금 목표',monthlyBurn:'평균 월 순유출',variance:'입금 변동 폭 (%)'}
+      return modal('현금 전망 가정', fields(...Object.entries(max.cashPlan).map(([id,value])=>field(id,labels[id],value,id==='variance'?{...money,unit:'%',max:100}:id==='opening'?signed:money))),
+        '저장', input=>mutation((_,mx)=>{mx.cashPlan=input},'현금 전망 가정을 저장했어요.'))
+    }
     if(action==='mx-edit')return maxEditor(key,index)
     if(action==='mx-date')return maxEditor('sales',max.sales.find(row=>row.date===key)?.id,key)
     if(action==='mx-delete') {
@@ -846,7 +862,7 @@ extraFile.addEventListener('change',async()=>{
     }
   } catch(error) {modal('파일을 열 수 없어요',`<p>${esc(error.message)}</p>`)}
 })
-const liveMaxScreens=new Set(['pricing','sensitivity','utilities'])
+const liveMaxScreens=new Set(['pricing','sensitivity','utilities','improve'])
 let maxFrame=0
 page.addEventListener('input',event=>{
   const input=event.target
@@ -887,6 +903,9 @@ page.addEventListener('change',event=>{
     catch(error){tell(error.message);render()}
     return
   } else {
+    if(k==='decisionProduct'){
+      for(const key of ['decisionPrice','decisionCost','decisionFee','decisionVolume','decisionNew'])delete view[key]
+    }
     if(k==='utilKind')for(const key of ['u0','u1','u2','u3'])delete view[key]
     if(k==='importKind')view.incoming=null
     view[k]=val

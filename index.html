@@ -10,71 +10,19 @@
   <link rel="stylesheet" href="./dist/style.css">
   <link rel="stylesheet" href="./dist/max.css">
   <link rel="stylesheet" href="./dist/brand-intro.css">
+  <link rel="stylesheet" href="./dist/premium.css">
 </head>
 <body>
-  <dialog id="brand-intro" aria-labelledby="brand-intro-title" aria-describedby="brand-intro-names">
-    <div class="brand-intro-content" tabindex="-1" autofocus>
-      <svg class="brand-intro-pig" viewBox="530 64 490 370" width="490" height="370" aria-hidden="true"
-        fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-        <path pathLength="1" style="--draw-time: .92s"
-          d="M581 250c3-14 9-28 17-41 2-24 13-53 27-70 3-4 5-4 10-1 14 6 27 15 36 25
-             M639 180c29-18 60-25 95-25
-             M785 149c82 0 139 33 157 91 13 43 4 82-20 116-5 16-11 37-19 49-3 5-6 6-12 6h-18c-6 0-8-2-10-7l-8-17
-             M869 378c-34 11-72 16-111 16-4 0-6 2-8 6l-9 17c-2 5-5 6-11 6h-19c-6 0-8-2-10-7l-12-28c-29-7-52-14-72-32" />
-        <path pathLength="1" style="--draw-delay: .21s; --draw-time: .50s"
-          d="M707 179c18-19 44-36 68-42 4-1 6 0 8 5 9 24 10 50 4 75
-             M621 361c4 11 9 34 15 44 2 5 5 6 10 6h14c5 0 7-2 9-6l7-15" />
-        <path pathLength="1" style="--draw-delay: .25s; --draw-time: .54s"
-          d="M598 249c30-1 54 17 54 43 0 25-23 44-52 44-29 0-52-19-52-43 0-25 22-43 50-44Z" />
-        <path pathLength="1" style="--draw-delay: .61s; --draw-time: .36s"
-          d="M943 237c21 0 34-8 41-23 6-13-3-24-14-21-11 3-13 15-6 26 10 16 34 16 46 2" />
-        <path pathLength="1" style="--draw-delay: .63s; --draw-time: .27s"
-          d="M581 285v15m31-15v16m20-74-3 8m56 2-1 12" />
-        <path pathLength="1" style="--draw-delay: .78s; --draw-time: .26s"
-          d="m540 134 24 11m8-52 16 22m34-40 4 26" />
-      </svg>
-      <p id="brand-intro-title" class="brand-intro-title" lang="en">Temporary Pig Manage</p>
-      <ul id="brand-intro-names" class="brand-intro-names" role="list">
-        <li><span>문원위</span> <span>CIO</span></li>
-        <li><span>송인섭</span> <span>CTO</span></li>
-        <li><span>안재호</span> <span>CCO</span></li>
+  <dialog id="brand-intro" aria-labelledby="brand-intro-title">
+    <div class="brand-intro-content">
+      <img src="./dist/pig.svg" width="140" height="117" alt="">
+      <p id="brand-intro-title" lang="en">Temporary Pig Manage</p>
+      <ul class="brand-intro-names" role="list">
+        <li>문원위 <span>CIO</span></li><li>송인섭 <span>CTO</span></li><li>안재호 <span>CCO</span></li>
       </ul>
     </div>
+    <button class="intro-skip" type="button">건너뛰기</button>
   </dialog>
-  <script>
-    (() => {
-      const intro = document.getElementById('brand-intro')
-      const home = ['', '#home', '#welcome'].includes(location.hash)
-      if (!home || typeof intro.showModal !== 'function' ||
-          !getComputedStyle(intro).getPropertyValue('--intro-ready').trim()) {
-        intro.remove()
-        return
-      }
-
-      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-      let deadline
-      const dismiss = () => {
-        clearTimeout(deadline)
-        window.removeEventListener('hashchange', dismiss)
-        reducedMotion.removeEventListener('change', dismiss)
-        if (intro.open) intro.close()
-        intro.remove()
-      }
-
-      intro.addEventListener('close', dismiss, { once: true })
-      intro.addEventListener('animationend', event => {
-        if (event.target === intro && event.animationName === 'brand-intro-dissolve') dismiss()
-      })
-      window.addEventListener('hashchange', dismiss, { once: true })
-      reducedMotion.addEventListener('change', dismiss, { once: true })
-      deadline = setTimeout(dismiss, reducedMotion.matches ? 550 : 4950)
-      try {
-        intro.showModal()
-      } catch {
-        dismiss()
-      }
-    })()
-  </script>
   <a class="skip" href="#main">본문으로 이동</a>
   <div id="app">
     <aside id="sidebar" aria-label="주 메뉴"></aside>
@@ -82,7 +30,7 @@
     <div class="shell">
       <header id="top"></header>
       <main id="main" tabindex="-1"><div id="page"></div><div id="report"></div></main>
-      <footer><span>Business Toolbox <b>v2.0</b></span><span>브라우저에서 계산하고 저장합니다.</span></footer>
+      <footer><span>Business Toolbox <b>v3.0</b></span><span>브라우저에서 계산하고 저장합니다.</span></footer>
     </div>
     <nav id="mobile-nav" aria-label="모바일 빠른 메뉴"></nav>
     <button type="button" id="mobile-result" data-action="show-result" hidden></button>

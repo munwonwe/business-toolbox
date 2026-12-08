@@ -1,14 +1,15 @@
+import { recordedMetrics } from './business-model.mjs'
 import { asDate, dayNow, dayShift, weekStart, shopMax, salesSummary, netSales, targetGap, monthPerformance, expandShop, normalizeMaterial, stockPosition, usageProjection, priceCase, amortize, sensitivity, riskGrid, units, sources, fieldsByKind } from './max-model.mjs'
 import { UNIT, change, sum, ratio, ceil, operating, productCost, channelCost, ingredientCost, reportRecord, shiftMonth, daysInMonth, vat, investment } from './engine.mjs'
 import { lineChart } from './charts.mjs'
 import { calcContext, monthLabel } from './core-views.mjs'
 import { esc, icon, head, panel, cards, table, html, note, link, button, empty, fields, field, formula, bars, won, pct, number, unit, meter } from './ui.mjs'
 
-export const names={sales:'일별 매출',materials:'원재료',recipes:'레시피 재료',stock:'재고 품목',moves:'재고 이동',shifts:'근무 기록',loans:'대출',adjustments:'추가 비용'}
+export const names={sales:'일별 매출',materials:'원재료',recipes:'레시피 재료',stock:'재고 품목',moves:'재고 이동',shifts:'근무 기록',loans:'대출',adjustments:'추가 비용',cashEvents:'입출금 일정'}
 const labels={
-  date:'날짜',status:'영업 구분',source:'입력 기준',gross:'할인 전 총매출',cash:'현금 매출',card:'카드 매출',delivery:'배달 매출',other:'기타 매출',refund:'할인·환불',spend:'당일 지출',orders:'주문 수',customers:'방문 고객 수',ticket:'객단가 직접 입력',hours:'영업·근무 시간',morning:'오전 매출',afternoon:'오후 매출',evening:'저녁 매출',memo:'메모',name:'이름',supplier:'공급처',price:'매입가·원가',qty:'구매·이동 수량',unit:'단위',loss:'손실률 (%)',product:'상품',material:'연결 원재료',used:'레시피 사용량',kind:'구분',initial:'초기 재고',minimum:'최소 재고',expiry:'유통기한',item:'재고 품목',worker:'직원',wage:'적용 시급',extra:'추가 지급액',principal:'대출 원금',rate:'연이율 (%)',months:'대출기간 (개월)',grace:'거치기간 (개월)',method:'상환 방식',preMonth:'중도상환 월차',prepay:'중도상환 원금',fee:'중도상환 수수료',variation:'비교 금리 변화 (%p)',type:'비용 구분',value:'월 금액',note:'설명'
+  returning:'재방문 고객 수',band:'근무 시간대',amount:'예정 금액',actualDate:'실제 입출금일',actualAmount:'실제 입출금액',date:'날짜',status:'영업 구분',source:'입력 기준',gross:'할인 전 총매출',cash:'현금 매출',card:'카드 매출',delivery:'배달 매출',other:'기타 매출',refund:'할인·환불',spend:'당일 지출',orders:'주문 수',customers:'방문 고객 수',ticket:'객단가 직접 입력',hours:'영업·근무 시간',morning:'오전 매출',afternoon:'오후 매출',evening:'저녁 매출',memo:'메모',name:'이름',supplier:'공급처',price:'매입가·원가',qty:'구매·이동 수량',unit:'단위',loss:'손실률 (%)',product:'상품',material:'연결 원재료',used:'레시피 사용량',kind:'구분',initial:'초기 재고',minimum:'최소 재고',expiry:'유통기한',item:'재고 품목',worker:'직원',wage:'적용 시급',extra:'추가 지급액',principal:'대출 원금',rate:'연이율 (%)',months:'대출기간 (개월)',grace:'거치기간 (개월)',method:'상환 방식',preMonth:'중도상환 월차',prepay:'중도상환 원금',fee:'중도상환 수수료',variation:'비교 금리 변화 (%p)',type:'비용 구분',value:'월 금액',note:'설명'
 }
-const moneyKeys=new Set('gross cash card delivery other refund spend ticket morning afternoon evening price wage extra principal prepay fee value'.split(' '))
+const moneyKeys=new Set('gross cash card delivery other refund spend ticket morning afternoon evening price wage extra principal prepay fee value amount actualAmount'.split(' '))
 const col=(key,text,value,attrs='')=>`<label class="mx-control"><span>${esc(text)}</span><input data-mx="${esc(key)}" value="${esc(value??'')}" ${attrs}></label>`
 const select=(key,text,value,choices)=>{
   return `<label class="mx-control"><span>${esc(text)}</span><select data-mx="${esc(key)}">${choices.map(c=>Array.isArray(c)?c:[c,c]).map(([id,name])=>`<option value="${esc(id)}"${id===value?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`
@@ -34,7 +35,7 @@ export function editor(shop,kind,row={}){
       const options=reference[key].filter(entry=>entry.id)
       return `<div class="field"><label for="field-${key}">${esc(labels[key])}</label><div class="control"><select id="field-${key}" data-field="${key}" data-type="select"${n.required?' aria-required="true"':''}><option value="">선택${n.required?'':' 안 함'}</option>${options.map(entry=>`<option value="${esc(entry.id)}" ${entry.id===value?'selected':''}>${esc(entry.name)}</option>`).join('')}</select></div></div>`
     }
-    const caption=kind==='loans'&&key==='date'?'첫 상환 예정일':kind==='shifts'&&key==='hours'?'유급 근무 시간':kind==='moves'&&key==='price'?'이동 당시 단가':labels[key]
+    const caption=kind==='cashEvents'&&key==='date'?'예정일':kind==='loans'&&key==='date'?'첫 상환 예정일':kind==='shifts'&&key==='hours'?'유급 근무 시간':kind==='moves'&&key==='price'?'이동 당시 단가':labels[key]
     return field(key,caption,value===''?null:value,n.type==='number'?{min:n.min,max:n.max,integer:n.step===1,unit:moneyKeys.has(key)?'원':undefined}:n.type==='select'?{type:'select',choices:n.choices}:n.type==='date'?{type:'date',required:n.required}:{type:key==='memo'?'textarea':'text',required:n.required,wide:key==='memo'})
   }))
 }
@@ -75,7 +76,7 @@ export function salesPage(shop,view){
   return head('오늘의 장사','영업일·휴무·미기록을 구분하고 매출과 목표 대비 실적을 확인하세요.',button('매출 기록','mx-date:'+ref,'plus','primary'))
     +toolbar('분석 기간',col('salesDate','기준일',ref,'type="date"'),monthField('salesMonth','기록 표시 월',month))
     +`<div class="mx-lead-cards">${cards([['선택일 실제 순매출',won(revenue),daily?.status==='휴무'?'휴무':daily?ref:'미기록','wallet'],['일 목표 매출',won(dayGoal,true),pct(ratio(revenue,dayGoal)),'target'],['이번 주 누적',won(wk.total),'전주 같은 요일 구간 '+pct(change(wk.total,prev.total)),'chart'],['선택 월 누적',won(current.total),'전월 같은 날짜 구간 '+pct(change(current.total,priorMonth.total)),'calendar']])}</div>`
-    +`<div class="columns">${panel('월간 매출 달력',calendar(months.covered,month)+note('칸을 선택하면 기록을 추가하거나 수정할 수 있어요. 색상 농도는 해당 월의 매출 규모를 나타냅니다.'))}${panel('목표까지 남은 매출',cards([['남은 목표',won(gap.gap,true)],['하루 평균 필요 매출',won(gap.daily,true)],['남은 예정 영업일',unit(plan.p.days==null?null:remaining,'일')],['월말 예상 매출',won(predicted),'기록된 영업일 평균으로 추정'],['평균 객단가',won(current.ticket),'주문 수가 기록된 영업일 기준'],['기록한 영업·휴무',current.days+'일 · '+current.closed+'일'],['최고 매출일',won(highest[0]?netSales(highest[0]):null),highest[0]?.date],['최저 매출일',won(highest.length?netSales(highest.at(-1)):null),highest.at(-1)?.date]]))}</div>`
+    +`<div class="columns">${panel('월간 매출 달력',calendar(months.covered,month)+note('칸을 선택하면 기록을 추가하거나 수정할 수 있어요. 색상 농도는 해당 월의 매출 규모를 나타냅니다.'))}${panel('목표까지 남은 매출',cards([['남은 목표',won(gap.gap,true)],['하루 평균 필요 매출',won(gap.daily,true)],['남은 예정 영업일',unit(plan.p.days==null?null:remaining,'일')],['월말 예상 매출',won(predicted),'기록된 영업일 평균으로 추정'],['평균 객단가',won(current.ticket),'주문 수가 기록된 영업일 기준'],['재방문 고객 비중',pct(current.returningRate),'방문·재방문 수가 모두 기록된 날 기준'],['기록한 영업·휴무',current.days+'일 · '+current.closed+'일'],['최고 매출일',won(highest[0]?netSales(highest[0]):null),highest[0]?.date],['최저 매출일',won(highest.length?netSales(highest.at(-1)):null),highest.at(-1)?.date]]))}</div>`
     +lineChart('주간 순매출','실제 기록 · 단위 만 원',labelsWeek.map(d=>d.slice(5)),[{name:'순매출',values:labelsWeek.map(d=>{const item=max.sales.find(r=>r.date===d);return item?netSales(item):null})}])
     +`<div class="columns equal">${panel('요일별 평균',table(['요일','평균 순매출','기록 영업일'],['월','화','수','목','금','토','일'].map((label,i)=>{const rows=dayOf(i);return [label,won(ratio(sum(rows.map(netSales)),rows.length)),unit(rows.length,'일')]})))}${panel('시간대 매출',dayTime.some(([,value])=>value!=null)?bars(dayTime.filter(([,value])=>value!=null)):empty('시간대 매출을 기록하면 비교할 수 있어요.'))}</div>`
     +(customerValues.some(n=>n!=null)?panel('주간 방문 고객',table(['날짜','방문 고객'],labelsWeek.map((d,i)=>[d,unit(customerValues[i],'명')]))):'')
@@ -125,10 +126,19 @@ export function workforcePage(shop,view){
   const max=shopMax(shop), month=monthValue(view.workMonth,dayNow().slice(0,7))
   const shifts=max.shifts.filter(r=>r.date.startsWith(month)), hours=sum(shifts.map(r=>r.hours)), expense=sum(shifts.map(r=>r.hours*r.wage+(r.extra??0)))
   const revenue=monthPerformance(shop,month)?.revenue
+  const salesByDay=new Map(max.sales.filter(row=>row.date.startsWith(month)&&row.status==='영업').map(row=>[row.date,row]))
+  const productivity=[['오전','morning'],['오후','afternoon'],['저녁','evening']].map(([label,key])=>{
+    const matched=shifts.filter(r=>r.band===label&&salesByDay.get(r.date)?.[key]!=null)
+    const days=[...new Set(matched.map(r=>r.date))]
+    const sales=sum(days.map(day=>salesByDay.get(day)[key]))
+    const labor=sum(matched.map(r=>r.hours*r.wage+(r.extra??0)))
+    return [label,unit(days.length,'일'),won(days.length?sales:null),won(days.length?labor:null),won(ratio(sales,sum(matched.map(r=>r.hours)))),pct(ratio(labor,sales))]
+  })
   return head('직원 근무 기록','시급과 유급 시간을 기록해 월 인력 비용과 생산성을 비교하세요.',button('근무 추가','mx-edit:shifts','plus','primary')+link('고용 비용 계산','labor','people'))
     +toolbar('집계',monthField('workMonth','기준 월',month))
     +cards([['유급 근무시간',unit(shifts.length?hours:null,'시간')],['기록 급여 합계',won(shifts.length?expense:null)],['근무 시간당 매출',won(ratio(revenue,hours))],['매출 대비 기록 급여',pct(ratio(shifts.length?expense:null,revenue))]])
-    +panel('근무 일정 및 비용',note('직원별 적용 시급과 추가 지급액을 직접 가져옵니다. 급여 계산기의 기존 고정 인건비에는 자동 가산하지 않습니다.')+listings(sorted(shifts),['날짜','직원','유급 시간','시급','기록 급여','메모','관리'],r=>[r.date,shop.staff.find(w=>w.id===r.worker)?.name??'—',unit(r.hours,'시간'),won(r.wage),won(r.hours*r.wage+(r.extra??0)),r.memo,edit('shifts',r.id)],'가게에 등록된 직원의 근무를 기록하세요.'))
+    +panel('시간대별 생산성',table(['시간대','비교일','기록 매출','기록 급여','유급 시간당 매출','매출 대비 급여'],productivity)+note('같은 날짜·시간대에 매출과 근무를 모두 기록한 날만 비교합니다. 근무가 여러 시간대에 걸치면 나눠 입력하세요.'))
+    +panel('근무 일정 및 비용',note('직원별 적용 시급과 추가 지급액을 직접 가져옵니다. 급여 계산기의 기존 고정 인건비에는 자동 가산하지 않습니다.')+listings(sorted(shifts),['날짜','직원','시간대','유급 시간','시급','기록 급여','메모','관리'],r=>[r.date,shop.staff.find(w=>w.id===r.worker)?.name??'—',r.band,unit(r.hours,'시간'),won(r.wage),won(r.hours*r.wage+(r.extra??0)),r.memo,edit('shifts',r.id)],'가게에 등록된 직원의 근무를 기록하세요.'))
 }
 
 export const analysisModes=['가격 × 판매량','매출 × 변동비율','임대료 × 매출','판매가격 × 재료비','고정비 × 변동비율']
@@ -255,7 +265,7 @@ export function reportSpec(shop,view){
     headers=['항목','현재 운영액','기준']
     rows=[['월 고정비',ctx.result?.fixed,'선택한 공통 운영 기준'],['월 변동비',ctx.result?.variable,'선택한 공통 운영 기준'],...max.adjustments.map(r=>[r.name,r.value,'별도 검토 비용 · 미합산'])]
   } else if(type==='인건비'){
-    headers=['날짜','직원','유급 시간','기록 인건비']
+    headers=['날짜','직원','시간대','유급 시간','기록 인건비']
     rows=sorted(max.shifts.filter(s=>s.date.startsWith(month))).map(s=>[s.date,shop.staff.find(w=>w.id===s.worker)?.name??'—',s.hours,s.hours*s.wage+(s.extra??0)])
     basis='실제 근무 기록 · 직접 입력 시급'
   } else if(type==='판매채널'){
@@ -284,9 +294,10 @@ export function reportsPage(shop,view){
     +`<section class="panel mx-report"><div class="section-head"><h2>${spec.type} 경영 보고서</h2><span class="pill">${esc(spec.basis)}</span></div><p class="muted">${esc(shop.name)} · ${esc(spec.period)} · 금액은 원 단위${shop.demo?' · 가상 예시':''}</p>${reportTable(spec)}</section>`
 }
 export const reportTable=spec=>table(spec.headers,spec.rows.map(r=>r.map(v=>v==null?'—':typeof v==='number'?number(v):v)))
-export const importChoices=[['sales','일별 매출'],['records','월별 실적'],['products','상품'],['materials','원재료'],['stock','재고 품목']]
+export const importChoices=[['sales','일별 매출'],['records','월별 실적'],['products','상품'],['materials','원재료'],['stock','재고 품목'],['cashEvents','입출금 일정']]
 export const importColumns={
- sales:['date','status','source','gross','cash','card','delivery','other','refund','spend','orders','customers','ticket','hours','morning','afternoon','evening','memo'],
+ cashEvents:['date','kind','name','amount','actualDate','actualAmount','memo'],
+ sales:['date','status','source','gross','cash','card','delivery','other','refund','spend','orders','customers','returning','ticket','hours','morning','afternoon','evening','memo'],
  records:['month','revenue','days','cogs','variable','fixed','labor','rent','tax','cash','memo'],
  products:['name','category','price','direct','pack','payment','selling','other','feeRate','volume'],
  materials:['name','supplier','price','qty','unit','loss','memo'],
@@ -313,10 +324,11 @@ export function dashboardExtras(shop,view){
  const prev=monthPerformance(shop,shiftMonth(period,-1))
  const signal=change(actual?.revenue,prev?.revenue)
  const r=calcContext(expandShop(shop))
+ const actualMetrics=recordedMetrics(shop,today)
  const widgets={
-  today:panel('실제 장사 기록',cards([['오늘 순매출',won(currentDay),daily?.status==='휴무'?'휴무':daily?today:'미기록'],['선택 월 실제 매출',won(actual?.revenue),basis],['선택 월 실제 영업이익',won(actual&&!actual.unrecorded?reportRecord(actual).profit:null),basis]])+link('일별 기록 보기','sales','calendar')),
+  today:panel('실제 장사 기록',cards([['오늘 순매출',won(currentDay),daily?.status==='휴무'?'휴무':daily?today:'미기록'],['이번 주 순매출',won(actualMetrics.week),'월요일부터 오늘까지'],['이번 달 순매출',won(actualMetrics.month),'일별 기록 누적'],['선택 월 실제 매출',won(actual?.revenue),basis],['선택 월 실제 영업이익',won(actualMetrics.profit),basis],['선택 월 기록 세후 이익',won(actualMetrics.afterTax),'기록 영업이익 − 기록 세금'],['선택 월 목표 매출 달성',pct(ratio(actual?.revenue,r.target)),won(r.target)],['선택 월 실제 손익분기점 달성',pct(ratio(actual?.revenue,r.result?.breakeven)),won(r.result?.breakeven)]])+link('일별 기록 보기','sales','calendar')),
   products:panel('상품별 월 공헌이익',bars(products)+link('원재료와 메뉴 분석','materials','cube')),
-  insights:panel('운영 인사이트',note(signal!=null&&prev.basis===actual.basis?`선택 월 매출은 같은 원천 기준 전월 대비 ${pct(signal)} 변했어요.`:'같은 원천의 비교 월이 있으면 매출 변화를 표시합니다.')+note(r.result?.safety==null?'안전마진을 확인하려면 운영 조건을 입력하세요.':r.result.safety>=0?`계획 매출은 손익분기점보다 ${won(r.result.safety)} 높아요.`:`계획 매출은 손익분기점까지 ${won(-r.result.safety)} 더 필요해요.`)+link('자동 경영 진단','diagnosis','spark'))
+  insights:panel('운영 인사이트',note(signal!=null&&prev.basis===actual.basis?`선택 월 매출은 같은 원천 기준 전월 대비 ${pct(signal)} 변했어요.`:'같은 원천의 비교 월이 있으면 매출 변화를 표시합니다.')+note(r.result?.safety==null?'안전마진을 확인하려면 운영 조건을 입력하세요.':r.result.safety>=0?`계획 매출은 손익분기점보다 ${won(r.result.safety)} 높아요.`:`계획 매출은 손익분기점까지 ${won(-r.result.safety)} 더 필요해요.`)+link('경영 개선 분석','improve','spark')+link('현금흐름 전망','cashflow','wallet'))
  }
  const order=max.widgets.length?max.widgets:['today','products','insights']
  return `<section class="mx-workspace-intro">`+toolbar('경영 기록',monthField('dashMonth','분석 월',period),button('카드 편집','mx-widgets','settings'))+`<div class="mx-dashboard-extra">${order.filter(k=>widgets[k]).map(k=>widgets[k]).join('')}</div></section>`
@@ -328,7 +340,7 @@ import { scenarioResult } from './engine.mjs'
 function resultForScenario(shop,s){ return scenarioResult(shop,operating(shop),s) }
 
 export const directory={
- welcome:'서비스 소개와 샘플 체험',home:'가게 핵심 지표와 예상 영업이익',sales:'일별 기록 · 매출 달력 · 오늘 목표',records:'기존 직접 입력 월 실적과 연간 비교',break:'월·주·일 손익분기점',goal:'목표 이익과 필요한 판매량',monthly:'월 매출 · 세후 이익 · 실제 현금',costs:'고정비 구조와 비용 검토안',products:'상품 가격·원가·공헌이익',materials:'원재료 가격 변경과 레시피 연결',stock:'재고 거래 · 폐기 · 부족',labor:'직원별 급여와 고용 시뮬레이션',workforce:'유급 근무시간과 기록 인건비',channels:'배달과 매장 판매 정산 비교',pricing:'가격 인상·쿠폰·1+1 손익',simulation:'가게 조건별 시나리오',sensitivity:'판매가 × 판매량 · 위험 범위',diagnosis:'가게 수치에 근거한 운영 진단',investment:'창업 자금과 투자금 회수',loans:'세 가지 대출 상환 방식',utilities:'직접 입력 세금·노무·수수료',reports:'일·주·월·분기·연간 보고서',data:'CSV 미리보기·열 매핑·백업',settings:'복수 사업장과 환경 설정'
+ cashflow:'30일 60일 90일 현금흐름 정산 입금 준비금',improve:'원가 절감 광고 가격 매출 개선 분석',guides:'세무 노무 정책자금 지원 상권 공식 기관',welcome:'서비스 소개와 샘플 체험',home:'가게 핵심 지표와 예상 영업이익',sales:'일별 기록 · 매출 달력 · 오늘 목표',records:'기존 직접 입력 월 실적과 연간 비교',break:'월·주·일 손익분기점',goal:'목표 이익과 필요한 판매량',monthly:'월 매출 · 세후 이익 · 실제 현금',costs:'고정비 구조와 비용 검토안',products:'상품 가격·원가·공헌이익',materials:'원재료 가격 변경과 레시피 연결',stock:'재고 거래 · 폐기 · 부족',labor:'직원별 급여와 고용 시뮬레이션',workforce:'유급 근무시간과 기록 인건비',channels:'배달과 매장 판매 정산 비교',pricing:'가격 인상·쿠폰·1+1 손익',simulation:'가게 조건별 시나리오',sensitivity:'판매가 × 판매량 · 위험 범위',diagnosis:'가게 수치에 근거한 운영 진단',investment:'창업 자금과 투자금 회수',loans:'세 가지 대출 상환 방식',utilities:'직접 입력 세금·노무·수수료',reports:'일·주·월·분기·연간 보고서',data:'CSV 미리보기·열 매핑·백업',settings:'복수 사업장과 환경 설정'
 }
 
 export function startupExtras(shop,view,shops){
