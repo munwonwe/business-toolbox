@@ -23,21 +23,21 @@ function illustration(kind){
 export function welcome(shop,view){
  const sample=shop.demo
  const industry=industries.includes(view.homeIndustry)?view.homeIndustry:'카페·디저트'
- return `<header class="landing-top"><a class="landing-brand" href="#welcome"><img data-brand-target src="./dist/pig.svg" width="42" height="42" alt=""><span><b>사장님 계산기</b><small>Business Toolbox</small></span></a>
+ return `<header class="landing-top"><a class="landing-brand" href="#welcome"><img data-brand-target src="./dist/pig.svg" width="42" height="38" alt=""><span><b>사장님 계산기</b><small>Business Toolbox</small></span></a>
   <div class="actions">${button(view.theme==='dark'?'라이트 모드':'다크 모드','theme',view.theme==='dark'?'sun':'moon','subtle')}${link('대시보드','home','home')}</div></header>
  <section class="landing-hero">
-  <svg class="aurora-lines" viewBox="0 0 960 590" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="aurora-stroke"><stop stop-color="#b8ffe2" stop-opacity="0"/><stop offset=".58" stop-color="#f0fff5" stop-opacity=".42"/><stop offset="1" stop-color="#ceffeb" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#aurora-stroke)">${Array.from({length:18},(_,i)=>`<path d="M-20 ${620-i*13} C200 ${260+i*9} 387 ${93+i*12} 540 ${180+i*11} S750 ${460-i*4} 990 ${90+i*17}"/>`).join('')}</g></svg>
+  <svg class="aurora-lines" viewBox="0 0 960 590" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="aurora-stroke"><stop stop-color="var(--accent)" stop-opacity="0"/><stop offset=".58" stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#aurora-stroke)">${Array.from({length:18},(_,i)=>`<path d="M-20 ${620-i*13} C200 ${260+i*9} 387 ${93+i*12} 540 ${180+i*11} S750 ${460-i*4} 990 ${90+i*17}"/>`).join('')}</g></svg>
   <div class="landing-copy"><p class="eyebrow">Business Toolbox v3.1</p><h1>오늘의 장사를<br> 내일의 전략으로.</h1><p class="landing-summary">매출과 비용을 기록하고, 가격을 바꾸면 이익이 얼마나 달라지는지 확인하세요. 입출금 일정으로 앞으로 필요한 운영자금도 살펴보세요.</p>
    <div class="actions">${button('내 가게 시작하기','new','plus','primary')}${sample?link('샘플 가게 체험','home','shop','landing-secondary'):button('샘플 가게 체험','demo','shop','landing-secondary')}</div>
    ${link('계산기 바로 사용하기','break','target','landing-text-link')}
   </div>
   <div class="landing-hero-visual">
-    <img class="hero-chef" src="./dist/chef-pig.svg" alt="" width="400" height="436">
+    <img class="hero-chef" src="./dist/chef-pig.svg" alt="" width="400" height="430">
     <div class="landing-preview" data-tilt aria-label="샘플 대시보드 예상 이익 100만 원, 하루 최소 320,513원">
       <div class="mock-top">${icon('shop')}<span>샘플 카페<strong>경영 대시보드</strong></span><span class="mock-tag">가상 예시</span></div>
       <div class="mock-metric"><span>이번 달 예상 영업이익</span><strong>1,000,000원</strong><span>흑자 · 영업이익률 10%</span></div>
       <div class="mock-bottom"><div><span>월 손익분기점</span><b>8,333,334원</b></div><div><span>하루 최소 필요 매출</span><b>320,513원</b></div></div>
-      <svg class="mock-chart" viewBox="0 0 340 83" aria-hidden="true"><defs><linearGradient id="mock-area" x2="0" y2="1"><stop stop-color="#35a57e" stop-opacity=".25"/><stop offset="1" stop-color="#35a57e" stop-opacity="0"/></linearGradient></defs><path d="M0 80H340M0 45H340M0 10H340" stroke="#d9eae1" fill="none"/><path d="M0 59 67 39 134 43 201 24 270 17 340 11V83H0Z" fill="url(#mock-area)"/><path d="M0 59 67 39 134 43 201 24 270 17 340 11" fill="none" stroke="#176b52" stroke-width="2.5" stroke-linejoin="round"/><circle cx="340" cy="11" r="3.4" fill="#176b52"/></svg>
+      <svg class="mock-chart" viewBox="0 0 340 83" aria-hidden="true"><defs><linearGradient id="mock-area" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="M0 80H340M0 45H340M0 10H340" stroke="var(--line)" fill="none"/><path d="M0 59 67 39 134 43 201 24 270 17 340 11V83H0Z" fill="url(#mock-area)"/><path d="M0 59 67 39 134 43 201 24 270 17 340 11" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="340" cy="11" r="3.4" fill="var(--accent)"/></svg>
     </div>
   </div>
  </section>

@@ -1,43 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 1 364 364">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 9 372 333" style="--rim:#a86568;--blush:#f38c91;--seam:#a99a89;--detail:#683b48;--light:#fff9ed;--spark:#ffe0c9;--badge:#547764;--stitch:#c0cbb5;--shadow:#253d3422">
   <defs>
-    <radialGradient id="skin" cx="36%" cy="19%" r="85%">
-      <stop stop-color="#ffeedf"/><stop offset=".52" stop-color="#ffcabd"/><stop offset=".83" stop-color="#ee9ca0"/><stop offset="1" stop-color="#db8290"/>
-    </radialGradient>
-    <linearGradient id="ear" x2="32%" y2="100%"><stop stop-color="#ffd8c7"/><stop offset="1" stop-color="#e48f9a"/></linearGradient>
-    <linearGradient id="hat" x1="10%" y1="4%" x2="85%" y2="98%">
-      <stop stop-color="#fff9ec"/><stop offset=".6" stop-color="#faeedc"/><stop offset="1" stop-color="#d8c5c1"/>
-    </linearGradient>
-    <linearGradient id="nose" x2="18%" y2="100%"><stop stop-color="#ffd7c8"/><stop offset="1" stop-color="#eb9298"/></linearGradient>
-    <radialGradient id="blush"><stop stop-color="#f48695" stop-opacity=".72"/><stop offset="1" stop-color="#f48695" stop-opacity="0"/></radialGradient>
-    <linearGradient id="eye" x2="32%" y2="100%"><stop stop-color="#493143"/><stop offset="1" stop-color="#291d33"/></linearGradient>
+    <radialGradient id="skin" cx="36%" cy="24%" r="78%"><stop stop-color="#fff0dc"/><stop offset=".65" stop-color="#f4c2ad"/><stop offset="1" stop-color="#dc9c95"/></radialGradient>
+    <linearGradient id="linen" x2="82%" y2="100%"><stop stop-color="#fff9ec"/><stop offset="1" stop-color="#e5d5c3"/></linearGradient>
+    <linearGradient id="muzzle" x2="25%" y2="100%"><stop stop-color="#ffd5c0"/><stop offset="1" stop-color="#e89b99"/></linearGradient>
+    <linearGradient id="eyes" x2="24%" y2="100%"><stop stop-color="#683b48"/><stop offset="1" stop-color="#31272d"/></linearGradient>
+    <radialGradient id="rouge"><stop stop-color="#f38c91" stop-opacity=".7"/><stop offset="1" stop-color="#f38c91" stop-opacity="0"/></radialGradient>
   </defs>
-  <!-- Ears frame the face and stay clear of the hat at icon sizes. -->
-  <path d="M105 164c-16-26-52-43-68-27-15 15-4 55 13 74 15 18 36 20 56 8zm190 0c16-26 52-43 68-27 15 15 4 55-13 74-15 18-36 20-56 8z"
-        fill="url(#ear)" stroke="#bd7584" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M84 176c-9-13-23-21-37-24-2 18 9 39 25 47zm232 0c9-13 23-21 37-24 2 18-9 39-25 47z" fill="#c97485" opacity=".66"/>
-  <!-- Oversized cheek silhouette, a lifted chin and soft rim light. -->
-  <path d="M200 111c62 0 107 36 125 82 21 57-5 106-55 128-21 10-44 14-70 14s-49-4-70-14c-50-22-76-71-55-128 18-46 63-82 125-82z"
-        fill="url(#skin)" stroke="#c17c88" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M86 210c9-38 33-66 66-79m96 0c33 13 57 41 66 79" fill="none" stroke="#fff4e7" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="114" cy="258" rx="37" ry="30" fill="url(#blush)"/>
-  <ellipse cx="286" cy="258" rx="37" ry="30" fill="url(#blush)"/>
-  <path d="M96 254l-4 6m16-7-4 7m188-7 4 7m8-6 4 6" stroke="#cc7585" stroke-opacity=".58" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- The offset catchlights and relaxed brows give the smile a warm gaze. -->
-  <path d="M126 197q13-10 25-5m98 0q12-5 25 5" fill="none" stroke="#a76671" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="144" cy="224" rx="15" ry="21" fill="url(#eye)"/>
-  <ellipse cx="256" cy="224" rx="15" ry="21" fill="url(#eye)"/>
-  <circle cx="139" cy="216" r="5" fill="#fff6eb"/><circle cx="251" cy="216" r="5" fill="#fff6eb"/>
-  <circle cx="150" cy="230" r="2.5" fill="#eec6ca"/><circle cx="262" cy="230" r="2.5" fill="#eec6ca"/>
-  <path d="M178 285q22 26 44 0" fill="none" stroke="#9d5368" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="200" cy="253" rx="39" ry="28" fill="url(#nose)" stroke="#d5868e" stroke-width="2"/>
-  <path d="M178 242q8-7 20-7" fill="none" stroke="#fff1e7" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="185" cy="254" rx="5.3" ry="7.5" fill="#a45369" transform="rotate(-13 185 254)"/>
-  <ellipse cx="215" cy="254" rx="5.3" ry="7.5" fill="#a45369" transform="rotate(13 215 254)"/>
-  <!-- A compact ivory toque, with one emerald stitch. -->
-  <path d="M145 145l-4-29c-17-2-29-13-28-30 1-20 21-34 41-28 7-18 24-29 46-29s39 11 46 29c20-6 40 8 41 28 1 17-11 28-28 30l-4 29c-8 12-25 17-55 17s-47-5-55-17z"
-        fill="url(#hat)" stroke="#c4a9a4" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M141 116q59 12 118 0m-112 22q53 14 106 0" fill="none" stroke="#d8bfaf" stroke-width="2"/>
-  <path d="M125 83q7-17 24-16m16-6q13-26 42-23m44 29q15 0 23 12" fill="none" stroke="#fffdfa" stroke-width="3" stroke-linecap="round"/>
-  <path d="M164 86q1 12 8 19m64-19q-1 12-8 19" fill="none" stroke="#dfc8b9" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M195 135l5-5 5 5-5 5z" fill="#327868"/>
+  <g transform="rotate(-6 194 183)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 147C88 120 46 102 32 121c-12 16 4 55 21 73 16 17 35 17 53 7m191-54c15-27 46-45 65-33 19 13 4 53-13 73-16 19-34 23-52 17" fill="url(#skin)" stroke="var(--rim)" stroke-width="2.5"/>
+    <path d="M79 155c-11-12-22-18-35-19 2 16 12 34 25 43m254-23c10-14 21-20 32-23-2 15-11 33-23 43" fill="var(--blush)" opacity=".7"/>
+    <path d="M196 105c58-2 98 17 120 61 18 36 19 72-1 102-20 31-63 48-113 48-51 0-100-16-122-48-21-29-20-66-1-103 21-41 61-58 117-60Z" fill="url(#skin)" stroke="var(--rim)" stroke-width="2.5"/>
+    <path d="M82 210c5-28 17-50 36-66" fill="none" stroke="var(--light)" stroke-opacity=".72" stroke-width="4"/>
+    <ellipse cx="111" cy="243" rx="33" ry="22" fill="url(#rouge)"/>
+    <ellipse cx="291" cy="243" rx="32" ry="22" fill="url(#rouge)"/>
+    <path d="M123 177q13-9 28-3m98 0q15-5 27 4" fill="none" stroke="var(--detail)" stroke-width="4" opacity=".7"/>
+    <path d="M144 188c11 0 18 10 18 24s-7 23-18 23c-10 0-18-9-18-23s8-24 18-24Zm112 0c11 0 18 10 18 24s-7 23-18 23-18-9-18-23 7-24 18-24Z" fill="url(#eyes)"/>
+    <path d="M141 197q-8 2-8 10m120-10q-8 2-8 10" stroke="var(--light)" stroke-width="6" fill="none"/>
+    <circle cx="150" cy="222" r="3" fill="var(--spark)"/><circle cx="262" cy="222" r="3" fill="var(--spark)"/>
+    <path d="M178 269q23 23 43 0" fill="none" stroke="var(--detail)" stroke-width="5"/>
+    <path d="M200 222c25 0 42 10 42 29 0 15-16 26-42 26s-43-11-43-26c0-19 18-29 43-29Z" fill="url(#muzzle)" stroke="var(--rim)" stroke-width="2"/>
+    <path d="M174 242q9-10 27-11" fill="none" stroke="var(--light)" stroke-width="3" opacity=".8"/>
+    <ellipse cx="184" cy="251" rx="5.6" ry="8.2" fill="var(--detail)" transform="rotate(-15 184 251)"/>
+    <ellipse cx="215" cy="251" rx="5.6" ry="8.2" fill="var(--detail)" transform="rotate(15 215 251)"/>
+    <path d="m146 127-5-27c-16-3-25-13-23-27 2-17 18-27 37-22 7-16 21-24 40-24 19 0 34 8 42 22 18-6 35 3 39 17 5 17-6 30-22 33l-2 26c-8 12-26 17-53 17s-46-4-53-15Z" fill="url(#linen)" stroke="var(--seam)" stroke-width="2.5"/>
+    <path d="M141 100q53 12 113-1m-101 24q45 10 93-1" fill="none" stroke="var(--seam)" stroke-width="2.5"/>
+    <path d="M128 73q7-15 26-14m13-5q10-18 31-18" fill="none" stroke="var(--light)" stroke-width="3"/>
+    <path d="m191 116 7-5 7 5-7 5Z" fill="var(--badge)"/>
+  </g>
 </svg>

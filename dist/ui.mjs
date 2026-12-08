@@ -73,7 +73,7 @@ export function table(headers, rows, opts={}) {
   return `<div class="tablebox ${opts.responsive===false ? '' : 'responsive-table'}"><table><thead><tr>${headers.map((h,i)=>`<th scope="col" class="${i?'num':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`
 }
 export const html = value => ({html:value})
-const colors = ['var(--accent)','var(--donut-second)','#a9c9ba','#c47a3c','#8774a9']
+const colors = ['var(--accent)','var(--donut-second)','var(--blue)','var(--warn)','var(--chart-third)']
 export function donut(items) {
   const total=sum(items.map(([,value])=>value))
   if (!total) return empty('표시할 운영비가 없습니다.')

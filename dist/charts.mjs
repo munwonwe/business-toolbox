@@ -4,7 +4,7 @@ import { reduceMotion } from './motion.mjs'
 let nextId=0
 const charts=new Map()
 const mounted=new Map()
-const palette=['var(--accent)','var(--blue)','#a27bc9']
+const palette=['var(--accent)','var(--blue)','var(--chart-third)']
 export function lineChart(title, description, labels, series, options={}) {
   if (!labels.length) return panel(title,empty('해당 기간에 표시할 데이터가 없습니다.'))
   const id='chart-'+ ++nextId
